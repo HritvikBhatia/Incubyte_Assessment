@@ -6,8 +6,23 @@ import type {
     User,
 } from "../types";
 
-const API_BASE =
-    (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:3000/api";
+const DEFAULT_API_URL = "http://localhost:3000/api";
+
+/**
+ * Accepts the backend origin or the full API URL, with or without a trailing
+ * slash, and always resolves to a base ending in `/api`. This avoids the
+ * `POST /auth/login` (missing /api) and `/api//auth/login` (double slash)
+ * cases that surface as an Express "Route not found" error.
+ */
+function normalizeApiBase(raw: string | undefined): string {
+    const trimmed = (raw ?? DEFAULT_API_URL).trim().replace(/\/+$/, "");
+    if (!trimmed) {
+        return "/api";
+    }
+    return trimmed.endsWith("/api") ? trimmed : `${trimmed}/api`;
+}
+
+const API_BASE = normalizeApiBase(import.meta.env.VITE_API_URL as string | undefined);
 
 const TOKEN_KEY = "encore.token";
 
